@@ -30,7 +30,7 @@ Shared Chat shows the last saved model, reasoning effort and permissions when av
 
 **Before retrying a message:** A queue receipt confirms that Codex accepted the message, not that it finished processing it. A busy session picks up queued messages after its current turn. Closing the tab does not cancel them. If delivery is uncertain, check the chat and queue before sending again. Sending requires an active local Codex session and support for the experimental queue API. Otherwise, the chat may be read-only.
 
-On Windows, or when the writer cannot be verified, use the official Codex editor to send messages. You can still open Shared Chat manually to read replies. Automatic routing and queueing require a live Codex writer detected with `lsof` on macOS or Linux.
+Shared Chat checks which local Codex process holds the conversation lock before sending. It uses Windows PowerShell and Restart Manager on Windows, the system lock table or `lsof` on Linux, and `lsof` on macOS. If that check is unavailable or restricted, you can still read replies. Send messages from the original Codex window in that case.
 
 ### Try native predictions
 
@@ -89,7 +89,7 @@ History and file tabs were tested in Grok Build 3.35.4 and VS Code 1.147.0 with 
 
 **پیش از ارسال دوباره:** رسید صف فقط نشان می‌دهد که کدکس پیام را پذیرفته است. اگر کدکس مشغول باشد، پس از پایان کار فعلی به پیام‌های صف می‌رسد. بستن تب، پیام‌های صف را لغو نمی‌کند. اگر مطمئن نیستید پیام رسیده است، پیش از ارسال دوباره، گفت‌وگو و صف را بررسی کنید. برای ارسال پیام باید گفت‌وگو در کدکس فعال باشد و نسخه نصب‌شده از قابلیت آزمایشی صف پشتیبانی کند. در غیر این صورت ممکن است تب فقط خواندنی باشد.
 
-در ویندوز یا هر وقت افزونه نتواند برنامهٔ اجراکنندهٔ گفت‌وگو را تشخیص دهد، پیام را از ویرایشگر رسمی کدکس بفرستید. همچنان می‌توانید تب مشترک را برای خواندن پاسخ‌ها باز کنید. باز شدن خودکار تب مشترک و ارسال از آن به تشخیص نشست فعال با `lsof` در مک یا لینوکس نیاز دارد.
+برای تشخیص پنجرهٔ فعال و ارسال پیام، افزونه بررسی می‌کند کدام برنامهٔ کدکس قفل گفت‌وگو را در اختیار دارد. در ویندوز از PowerShell و Restart Manager، در لینوکس از فهرست قفل‌های سیستم یا `lsof` و در مک از `lsof` استفاده می‌کند. اگر بررسی ممکن نباشد، تب مشترک فقط خواندنی است. در این حالت پیام را از پنجرهٔ اصلی کدکس بفرستید.
 
 ### پیشنهاد پیام بعدی
 
