@@ -23,11 +23,8 @@ function activeThread(vscode) {
 
 // The editor's own app-server is a child of this extension host.
 function writerScope(output, hostPid) {
-  for (const record of output.split(/^p\d+\n/m)) {
-    if (!/^ccodex$/m.test(record)) continue;
-    const parent = /^R(\d+)$/m.exec(record);
-    if (parent) return Number(parent[1]) === hostPid ? 'local' : 'external';
-  }
+  const parent = writerParentPid(output);
+  if (parent) return parent === hostPid ? 'local' : 'external';
 }
 
 function writerParentPid(output) {
@@ -36,6 +33,25 @@ function writerParentPid(output) {
     const parent = /^R(\d+)$/m.exec(record);
     if (parent) return Number(parent[1]);
   }
+}
+
+// /proc/locks identifies a file by device major:minor (hex) and inode (decimal).
+function linuxLockPid(locks, {dev, ino}) {
+  const major = ((dev >> 8n) & 0xfffn) | ((dev >> 32n) & 0xfffff000n);
+  const minor = (dev & 0xffn) | ((dev >> 12n) & 0xffffff00n);
+  for (const line of locks.split('\n')) {
+    const match = /^\d+:\s+(?:FLOCK|POSIX)\s+ADVISORY\s+WRITE\s+([1-9]\d*)\s+([a-f\d]+):([a-f\d]+):(\d+)\s/i.exec(line);
+    if (match && BigInt('0x' + match[2]) === major && BigInt('0x' + match[3]) === minor &&
+        BigInt(match[4]) === ino) return Number(match[1]);
+  }
+}
+
+async function linuxWriterParent(stat) {
+  const pid = linuxLockPid(await fs.promises.readFile('/proc/locks', 'utf8'), stat);
+  if (!pid) return;
+  const status = await fs.promises.readFile('/proc/' + pid + '/status', 'utf8');
+  if (!/^Name:\s+codex$/m.test(status)) return;
+  return Number(/^PPid:\s+(\d+)$/m.exec(status)?.[1]) || undefined;
 }
 
 async function isDescendantOf(pid, targetPid) {
@@ -56,21 +72,19 @@ async function probeWriterOwner(id) {
   // A lock file alone can be stale. Never infer permission to enqueue from it.
   const file = path.join(codexHome(), 'thread-writer-locks', id + '.lock');
   try {
-    const stat = await fs.promises.lstat(file);
+    const stat = await fs.promises.lstat(file, {bigint:true});
     if (!stat.isFile()) return;
     if (process.platform === 'win32') return await windowsWriter(file, process.pid);
-  } catch {
-    return undefined;
-  }
-  const tool = writerTool();
-  if (!tool) return;
-  try {
-    const {stdout} = await run(tool, ['-nP', '-FRpc', '--', file], {timeout: 2000});
-    const scope = writerScope(stdout, process.pid);
-    if (scope !== 'external') return scope;
-    const ppid = writerParentPid(stdout);
-    if (ppid && await isDescendantOf(ppid, process.pid)) return 'local';
-    return 'external';
+    let parent;
+    if (process.platform === 'linux') parent = await linuxWriterParent(stat).catch(() => undefined);
+    if (!parent) {
+      const tool = writerTool();
+      if (!tool) return;
+      const {stdout} = await run(tool, ['-nP', '-FRpc', '--', file], {timeout: 2000});
+      parent = writerParentPid(stdout);
+    }
+    if (!parent) return;
+    return await isDescendantOf(parent, process.pid) ? 'local' : 'external';
   } catch { return undefined; }
 }
 
@@ -196,4 +210,4 @@ function installInputSwitch(vscode, context, history, shared) {
   update();
 }
 
-module.exports = {installRouting, installInputSwitch, writerOwner, writerScope};
+module.exports = {installRouting, installInputSwitch, writerOwner, writerScope, linuxLockPid};

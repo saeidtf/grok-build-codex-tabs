@@ -3,7 +3,8 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const {once} = require('node:events');
-const {spawn} = require('node:child_process');
+const {spawn, execFile} = require('node:child_process');
+const {promisify} = require('node:util');
 const fs = require('node:fs');
 const path = require('node:path');
 const os = require('node:os');
@@ -36,9 +37,29 @@ test('a live writer is recognized, but a stale lock cannot authorize a send', {t
   const ready = await Promise.race([once(child, 'message'), once(child, 'exit')]);
   assert.equal(ready[0], 'ready', 'synthetic writer started');
   assert.equal(await writerOwner(id, {fresh:true}), 'local', 'live writer belongs to this host');
+  const probe = "require('./routing').writerOwner(process.argv[1], {fresh:true}).then(scope => console.log(scope))";
+  const {stdout} = await promisify(execFile)(process.execPath, ['-e', probe, id], {
+    cwd:path.join(__dirname, '..'), timeout:12000, windowsHide:true
+  });
+  assert.equal(stdout.trim(), 'external', 'a different host sees a shared chat');
   const closed = once(child, 'close');
   child.send('quit');
   await closed;
   assert.equal(await writerOwner(id, {fresh:true}), undefined, 'stale file cannot authorize a send');
   assert.equal(fs.readFileSync(file,'utf8'), '');
+});
+
+test('Linux locks match device and inode, excluding readers, waiters and anonymous owners', () => {
+  const {linuxLockPid} = require('../routing');
+  const file = {dev:0x10002fn, ino:9999999999999999n};
+  const rows = [
+    '10: FLOCK  ADVISORY  READ 35 00:12f:9999999999999999 0 EOF',
+    '11: -> FLOCK  ADVISORY  WRITE 36 00:12f:9999999999999999 0 EOF',
+    '12: POSIX  ADVISORY  WRITE 37 01:12f:9999999999999999 0 EOF',
+    '13: POSIX  ADVISORY  WRITE 38 00:12f:9999999999999998 0 EOF',
+    '14: OFDLCK ADVISORY WRITE -1 00:12f:9999999999999999 0 EOF'
+  ];
+  assert.equal(linuxLockPid(rows.join('\n'), file), undefined);
+  rows.push('16: FLOCK  ADVISORY  WRITE 39 00:12f:9999999999999999 0 EOF');
+  assert.equal(linuxLockPid(rows.join('\n'), file), 39);
 });
