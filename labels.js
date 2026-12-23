@@ -3,6 +3,7 @@
 const { createHash } = require('node:crypto');
 const pathUtil = require('node:path');
 const { existsSync, realpathSync } = require('node:fs');
+const { projectPath } = require('./platform');
 const { parseId, codexHome } = require('./history');
 
 const newPath = '/extension/panel/new';
@@ -30,12 +31,13 @@ function mergeLabels(current, owned, wanted) {
 }
 
 function canonical(path) {
-  try { return realpathSync(path); } catch { return path; }
+  try { path = realpathSync(path); } catch { /* A workspace may have moved. */ }
+  return projectPath(path);
 }
 
 function newlyCreated(rows, since, roots) {
   const matches = rows.filter(row => row.originator === 'codex_vscode' &&
-    row.created >= since && roots.includes(canonical(row.cwd)));
+    row.created >= since && roots.some(root => pathUtil.relative(root, canonical(row.cwd)) === ''));
   return matches.length === 1 ? matches[0].id : undefined;
 }
 

@@ -6,19 +6,21 @@
 
 Open Codex conversations in tabs alongside your files. Search local history, pin chats for the current workspace and check your remaining quota without leaving the editor.
 
-**Requirements:** A trusted local workspace in Cursor, VS Code or Grok Build on macOS, the official **OpenAI Codex** extension (`openai.chatgpt`) and a signed-in Codex account. Tested on Apple silicon. The interface is in English.
+Install the same extension on **Windows, Linux or macOS**. Open a trusted local workspace in VS Code, Cursor or Grok Build, enable the official **OpenAI Codex** extension (`openai.chatgpt`) and sign in. Codex Tabs uses the Codex client bundled for your system (x64 or ARM64). The interface is in English.
+
+Use an up-to-date desktop editor with built-in SQLite support. Older macOS and Linux editors can use the system SQLite tool. Browser-only editors, remote workspaces and Codex running inside WSL use different environments and are outside the scope of this extension.
 
 ### Find and open a conversation
 
 1. Click **Codex Tabs** in the status bar or expand **Codex History** in Explorer.
 2. Select a chat to open it. If the same conversation is already open in the selected editor, the extension reuses its tab. To keep a file in view, right-click the chat and choose **Open to the Side**.
-3. To find a chat by title, folder or ID, click the magnifying glass or press **⌘⌥⇧H**. The filter switches between the current project and all local projects.
+3. To find a chat by title, folder or ID, click the magnifying glass or press **Ctrl+Alt+Shift+H** (**⌘⌥⇧H** on Mac). The filter switches between the current project and all local projects.
 
 Right-click a conversation to **Pin Chat**, **Unpin Chat** or **Copy Thread ID**. Pins and filters apply only to this workspace. Click **+** in **Codex History** to start a new conversation.
 
 ### Continue a Codex Desktop chat in Cursor
 
-Keep the conversation open in Codex Desktop and select it in **Codex History**. If another window controls the conversation, Codex Tabs opens **Shared Chat**. You can also right-click the chat and choose **Open Shared Chat**. The blue flag shows the project path and thread ID. Check both before sending.
+Keep the conversation open in Codex Desktop and select it in **Codex History**. When Codex Tabs detects that another window controls the conversation, it opens **Shared Chat**. You can also right-click the chat and choose **Open Shared Chat**. The blue flag shows the project path and thread ID. Check both before sending.
 
 - **Send a message:** Press **Enter** or click **Send**. **⌘Enter** and **Ctrl+Enter** also send. **Shift+Enter** starts a new line. The **+** button in the composer inserts a file path as text, not an attachment.
 - **Read earlier replies:** The tab starts with the latest 20 turns. **Load older messages** adds 20 at a time, up to 200. The conversation and queue refresh while the tab is visible. Use **Refresh messages** to check immediately or **Copy** to copy a code block.
@@ -27,6 +29,8 @@ Keep the conversation open in Codex Desktop and select it in **Codex History**. 
 Shared Chat shows the last saved model, reasoning effort and permissions when available. Change them in the Codex window running the chat. Use that window for approvals, attachments and tools too.
 
 **Before retrying a message:** A queue receipt confirms that Codex accepted the message, not that it finished processing it. A busy session picks up queued messages after its current turn. Closing the tab does not cancel them. If delivery is uncertain, check the chat and queue before sending again. Sending requires an active local Codex session and support for the experimental queue API. Otherwise, the chat may be read-only.
+
+On Windows, or when the writer cannot be verified, use the official Codex editor to send messages. You can still open Shared Chat manually to read replies. Automatic routing and queueing require a live Codex writer detected with `lsof` on macOS or Linux.
 
 ### Try native predictions
 
@@ -61,19 +65,21 @@ History and file tabs were tested in Grok Build 3.35.4 and VS Code 1.147.0 with 
 
 با **Codex Tabs** گفت‌وگوهای کدکس را کنار فایل‌های پروژه باز کنید. می‌توانید در تاریخچه جست‌وجو کنید، گفت‌وگوهای پرکاربرد را بالای فهرست سنجاق کنید و سهمیه باقی‌مانده را در نوار وضعیت ببینید.
 
-**پیش‌نیازها:** در مک، یک پروژه محلی مورد اعتماد را در Cursor، VS Code یا Grok Build باز کنید. افزونه رسمی **OpenAI Codex** با شناسه `openai.chatgpt` را نصب کنید و وارد حساب کدکس شوید. این افزونه روی مک‌های مجهز به Apple silicon آزمایش شده است. نام دکمه‌ها و منوها در راهنما با رابط انگلیسی افزونه یکسان است.
+همین بسته را در **ویندوز، لینوکس یا مک** نصب کنید. یک پروژهٔ محلی مورد اعتماد را در VS Code، Cursor یا Grok Build باز کنید. افزونهٔ رسمی **OpenAI Codex** با شناسهٔ `openai.chatgpt` را فعال کنید و وارد حساب کدکس شوید. افزونه از برنامهٔ همراه کدکس متناسب با پردازندهٔ شما (x64 یا ARM64) استفاده می‌کند.
+
+برای خواندن تاریخچه، از نسخهٔ به‌روز ویرایشگر دسکتاپ با پشتیبانی داخلی SQLite استفاده کنید. در مک و لینوکس، ویرایشگرهای قدیمی‌تر می‌توانند از SQLite سیستم استفاده کنند. این افزونه برای نسخهٔ مرورگری ویرایشگر، فضای کاری راه دور و اجرای کدکس در WSL طراحی نشده است.
 
 ### پیدا کردن و باز کردن گفت‌وگو
 
 1. در نوار وضعیت روی **Codex Tabs** کلیک کنید یا در Explorer بخش **Codex History** را باز کنید.
 2. روی نام گفت‌وگو کلیک کنید. اگر همان گفت‌وگو از قبل در ویرایشگر موردنظر باز باشد، همان تب فعال می‌شود. برای دیدن گفت‌وگو و فایل در کنار هم، روی نام گفت‌وگو راست‌کلیک کنید و **Open to the Side** را بزنید.
-3. برای جست‌وجو در عنوان، نام پوشه یا شناسه، روی ذره‌بین کلیک کنید یا **⌘⌥⇧H** را بزنید. با دکمه فیلتر می‌توانید فقط گفت‌وگوهای پروژه فعلی یا گفت‌وگوهای همه پروژه‌ها را ببینید.
+3. برای جست‌وجو در عنوان، نام پوشه یا شناسه، روی ذره‌بین کلیک کنید یا در ویندوز و لینوکس **Ctrl+Alt+Shift+H** و در مک **⌘⌥⇧H** را بزنید. با دکمه فیلتر می‌توانید فقط گفت‌وگوهای پروژه فعلی یا گفت‌وگوهای همه پروژه‌ها را ببینید.
 
 با راست‌کلیک روی نام گفت‌وگو می‌توانید آن را سنجاق کنید (**Pin Chat**)، از حالت سنجاق‌شده دربیاورید (**Unpin Chat**) یا شناسه آن را کپی کنید (**Copy Thread ID**). سنجاق‌ها و فیلترها فقط برای همین فضای کاری ذخیره می‌شوند. برای شروع گفت‌وگوی تازه، در **Codex History** روی **+** بزنید.
 
 ### ادامه گفت‌وگوی Codex Desktop در Cursor
 
-گفت‌وگو را در Codex Desktop باز نگه دارید و در **Codex History** روی نام آن کلیک کنید. اگر پنجره دیگری گفت‌وگو را اجرا کند، افزونه تب مشترک (**Shared Chat**) را باز می‌کند. برای باز کردن دستی این تب، روی نام گفت‌وگو راست‌کلیک کنید و **Open Shared Chat** را بزنید. پیش از ارسال پیام، روی پرچم آبی کلیک کنید و مسیر پروژه و شناسه گفت‌وگو را بررسی کنید.
+گفت‌وگو را در Codex Desktop باز نگه دارید و در **Codex History** روی نام آن کلیک کنید. اگر افزونه تشخیص دهد که پنجرهٔ دیگری گفت‌وگو را اجرا می‌کند، تب مشترک (**Shared Chat**) را باز می‌کند. برای باز کردن دستی این تب، روی نام گفت‌وگو راست‌کلیک کنید و **Open Shared Chat** را بزنید. پیش از ارسال پیام، روی پرچم آبی کلیک کنید و مسیر پروژه و شناسه گفت‌وگو را بررسی کنید.
 
 - **ارسال پیام:** کلید **Enter** یا دکمه **Send** را بزنید. میان‌برهای **⌘Enter** و **Ctrl+Enter** هم پیام را می‌فرستند. برای رفتن به خط بعد **Shift+Enter** را بزنید. دکمه **+** در کادر پیام فقط مسیر فایل را به متن اضافه می‌کند و خود فایل را پیوست نمی‌کند.
 - **خواندن پیام‌های قبلی:** ابتدا ۲۰ نوبت آخر را می‌بینید. با هر بار کلیک روی **Load older messages**، بیست نوبت دیگر به فهرست اضافه می‌شود. در مجموع می‌توانید تا ۲۰۰ نوبت را ببینید. تا وقتی تب در دید شماست، افزونه گفت‌وگو و صف پیام‌ها را به‌روز می‌کند. برای به‌روزرسانی فوری **Refresh messages** را بزنید. برای کپی کردن کد، روی **Copy** بالای آن کلیک کنید.
@@ -82,6 +88,8 @@ History and file tabs were tested in Grok Build 3.35.4 and VS Code 1.147.0 with 
 اگر اطلاعات مدل، سطح استدلال و مجوزها ذخیره شده باشد، آخرین تنظیمات را در تب مشترک می‌بینید. برای تغییر این تنظیمات، تأیید درخواست‌ها، پیوست کردن فایل و کار با ابزارها به پنجره‌ای برگردید که گفت‌وگو در آن اجرا می‌شود.
 
 **پیش از ارسال دوباره:** رسید صف فقط نشان می‌دهد که کدکس پیام را پذیرفته است. اگر کدکس مشغول باشد، پس از پایان کار فعلی به پیام‌های صف می‌رسد. بستن تب، پیام‌های صف را لغو نمی‌کند. اگر مطمئن نیستید پیام رسیده است، پیش از ارسال دوباره، گفت‌وگو و صف را بررسی کنید. برای ارسال پیام باید گفت‌وگو در کدکس فعال باشد و نسخه نصب‌شده از قابلیت آزمایشی صف پشتیبانی کند. در غیر این صورت ممکن است تب فقط خواندنی باشد.
+
+در ویندوز یا هر وقت افزونه نتواند برنامهٔ اجراکنندهٔ گفت‌وگو را تشخیص دهد، پیام را از ویرایشگر رسمی کدکس بفرستید. همچنان می‌توانید تب مشترک را برای خواندن پاسخ‌ها باز کنید. باز شدن خودکار تب مشترک و ارسال از آن به تشخیص نشست فعال با `lsof` در مک یا لینوکس نیاز دارد.
 
 ### پیشنهاد پیام بعدی
 

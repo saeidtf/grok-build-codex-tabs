@@ -1,17 +1,16 @@
 'use strict';
 
-const {spawn} = require('node:child_process');
+const childProcess = require('node:child_process');
 const os = require('node:os');
-const path = require('node:path');
+const {codexBinary} = require('./platform');
 const readline = require('node:readline');
 const {parseId} = require('./history');
 
 // Shared Chat reads the queue and recent turns. Only an explicit send adds a message.
 function connect(extensionPath, {log} = {}) {
-  const arch = process.arch === 'arm64' ? 'macos-aarch64' : 'macos-x86_64';
-  const binary = path.join(extensionPath, 'bin', arch, 'codex');
-  const child = spawn(binary, ['app-server', '--stdio'], {
-    cwd: os.homedir(), stdio: ['pipe', 'pipe', 'ignore']
+  const binary = codexBinary(extensionPath);
+  const child = childProcess.spawn(binary, ['app-server', '--stdio'], {
+    cwd: os.homedir(), windowsHide: true, stdio: ['pipe', 'pipe', 'ignore']
   });
   const lines = readline.createInterface({input: child.stdout});
   let counter = 0;

@@ -41,8 +41,7 @@ with tempfile.TemporaryDirectory(prefix='tabs-package-') as tmp:
         shutil.copyfile(base / name, target)
     info.pop('scripts', None)
     (stage / 'package.json').write_text(json.dumps(info, indent=2) + '\n')
-    subprocess.run([tool, 'package', '--no-dependencies', '--target', 'darwin-arm64',
-                    '--allow-missing-repository', '--no-rewrite-relative-links',
+    subprocess.run([tool, 'package', '--no-dependencies', '--no-rewrite-relative-links',
                     '--out', str(dest)], cwd=stage, check=True)
 with ZipFile(dest) as package:
     assert package.testzip() is None

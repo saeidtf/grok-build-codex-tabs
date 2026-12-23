@@ -4,6 +4,7 @@ const {execFile} = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
 const {promisify} = require('node:util');
+const {writerTool} = require('./platform');
 const {codexHome, parseId} = require('./history');
 
 const run = promisify(execFile);
@@ -51,6 +52,9 @@ async function isDescendantOf(pid, targetPid) {
 }
 
 async function probeWriterOwner(id) {
+  // A lock file alone can be stale. Never infer permission to enqueue from it.
+  const tool = writerTool();
+  if (!tool) return;
   const file = path.join(codexHome(), 'thread-writer-locks', id + '.lock');
   try {
     await fs.promises.access(file);
@@ -58,7 +62,7 @@ async function probeWriterOwner(id) {
     return undefined;
   }
   try {
-    const {stdout} = await run('/usr/sbin/lsof', ['-nP', '-FRpc', '--', file], {timeout: 2000});
+    const {stdout} = await run(tool, ['-nP', '-FRpc', '--', file], {timeout: 2000});
     const scope = writerScope(stdout, process.pid);
     if (scope !== 'external') return scope;
     const ppid = writerParentPid(stdout);

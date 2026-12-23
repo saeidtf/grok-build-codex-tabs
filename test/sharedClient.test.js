@@ -2,7 +2,8 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const {mkdtempSync, mkdirSync, writeFileSync, rmSync} = require('node:fs');
+const {mkdtempSync, rmSync} = require('node:fs');
+const {installClient} = require('./clientFixture.cjs');
 const {tmpdir} = require('node:os');
 const {join} = require('node:path');
 const {connect} = require('../sharedClient');
@@ -12,9 +13,7 @@ const turn = '11111111-2222-7333-8444-555555555556';
 
 test('native RPC matches both IDs, accepts either event order and handles unsupported safely', async t => {
   const dir = mkdtempSync(join(tmpdir(), 'codex-tabs-client-'));
-  const bin = join(dir, 'bin', process.arch === 'arm64' ? 'macos-aarch64' : 'macos-x86_64');
-  mkdirSync(bin,{recursive:true});
-  writeFileSync(join(bin,'codex'), `#!/usr/bin/env node
+  installClient(t,dir,`#!/usr/bin/env node
 const assert = require('node:assert/strict');
 let count = 0;
 const emit = message => console.log(JSON.stringify(message));
@@ -36,7 +35,7 @@ require('node:readline').createInterface({input:process.stdin}).on('line', line 
   if (count === 4) update(123);
   if (count === 5) update('next');
 });
-`,{mode:0o700});
+`);
   const api=connect(dir);
   t.after(()=>{ api.close(); rmSync(dir,{recursive:true,force:true}); });
   await api.initialize();
@@ -54,9 +53,7 @@ require('node:readline').createInterface({input:process.stdin}).on('line', line 
 
 test('server-initiated requests receive -32601 without closing the connection', async t => {
   const dir = mkdtempSync(join(tmpdir(), 'codex-tabs-client-'));
-  const bin = join(dir, 'bin', process.arch === 'arm64' ? 'macos-aarch64' : 'macos-x86_64');
-  mkdirSync(bin,{recursive:true});
-  writeFileSync(join(bin,'codex'), `#!/usr/bin/env node
+  installClient(t,dir,`#!/usr/bin/env node
 const emit = message => console.log(JSON.stringify(message));
 let sawRejection = false;
 require('node:readline').createInterface({input:process.stdin}).on('line', line => {
@@ -67,7 +64,7 @@ require('node:readline').createInterface({input:process.stdin}).on('line', line 
   if (msg.method === 'thread/queue/list') return emit({id:msg.id,result:{data:[]}});
   if (msg.method === 'thread/turns/list') return emit({id:msg.id,result:{data:sawRejection ? [{id:'ok',items:[]}] : []}});
 });
-`,{mode:0o700});
+`);
   const api=connect(dir);
   t.after(()=>{ api.close(); rmSync(dir,{recursive:true,force:true}); });
   await api.initialize();
