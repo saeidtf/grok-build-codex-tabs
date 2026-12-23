@@ -41,7 +41,7 @@ test('unsupported targets cannot launch the wrong client from the system path', 
   assert.throws(() => codexBinary('/test', 'unknown', 'arm64'), /unsupported/i);
 });
 
-test('writer detection uses only known system locations and fails closed without a probe', () => {
+test('lsof uses a system location on Unix and is never launched on Windows', () => {
   const {writerTool} = require('../platform');
   assert.equal(writerTool('darwin'), '/usr/sbin/lsof');
   assert.equal(writerTool('linux'), '/usr/bin/lsof');
@@ -49,7 +49,7 @@ test('writer detection uses only known system locations and fails closed without
 });
 
 test('the packaged runtime includes the SQLite worker and all platform helpers', () => {
-  for (const file of ['platform.js', 'sqliteWorker.js']) assert.ok(manifest.files.includes(file));
+  for (const file of ['platform.js', 'sqliteWorker.js', 'windowsWriter.js']) assert.ok(manifest.files.includes(file));
   const config = manifest.contributes.configuration.properties;
   assert.equal(config['codexTabs.tabTitles'].default, false);
   assert.equal(config['codexTabs.usageMode'].default, 'manual');

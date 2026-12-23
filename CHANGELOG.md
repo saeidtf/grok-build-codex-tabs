@@ -3,7 +3,8 @@
 ## 1.4.3
 
 - Install one package on Windows, Linux and macOS, with support for the bundled x64 and ARM64 Codex clients.
-- Read local history using the editor’s SQLite module and filter Windows projects by drive and folder. Shared Chat stays read-only when writer ownership cannot be verified, including on Windows.
+- Read local history using the editor’s SQLite module and filter Windows projects by drive and folder.
+- Detect active conversations on all three platforms to open Shared Chat and queue messages. Sending remains disabled when the active Codex process cannot be verified.
 - Link the extension homepage and source repository to GitHub.
 
 ## 1.4.2

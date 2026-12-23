@@ -28,7 +28,7 @@
   "scripts": {
     "test": "node --test \"test/*.test.js\"",
     "package:local": "python3 package.py --local",
-    "check": "node --check extension.js && node --check labels.js && node --check panel.js && node --check platform.js && node --check sqliteWorker.js && node --check history.js && node --check usage.js && node --check sharedClient.js && node --check routing.js && node --check shared.js && node --check sharedView.js && npm test"
+    "check": "node --check extension.js && node --check labels.js && node --check panel.js && node --check platform.js && node --check windowsWriter.js && node --check sqliteWorker.js && node --check history.js && node --check usage.js && node --check sharedClient.js && node --check routing.js && node --check shared.js && node --check sharedView.js && npm test"
   },
   "contributes": {
     "commands": [
@@ -364,6 +364,7 @@
   "files": [
     "extension.js",
     "platform.js",
+    "windowsWriter.js",
     "sqliteWorker.js",
     "routing.js",
     "shared.js",
