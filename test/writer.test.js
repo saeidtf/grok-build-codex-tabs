@@ -36,6 +36,17 @@ test('a live writer is recognized, but a stale lock cannot authorize a send', {t
   child = spawn(args[0], args.slice(1), {stdio:['ignore','ignore','inherit','ipc'],windowsHide:true});
   const ready = await Promise.race([once(child, 'message'), once(child, 'exit')]);
   assert.equal(ready[0], 'ready', 'synthetic writer started');
+  if (process.platform === 'linux') {
+    const {linuxLockPid} = require('../routing');
+    const proc = '/proc/' + child.pid;
+    const stat = fs.statSync(file, {bigint:true});
+    const locks = fs.readFileSync('/proc/locks', 'utf8');
+    const name = fs.readFileSync(proc + '/comm', 'utf8').trim();
+    const exe = path.basename(fs.readlinkSync(proc + '/exe'));
+    t.diagnostic('Synthetic writer name=' + name + ', executable=' + exe);
+    assert.equal(exe, 'codex');
+    assert.equal(linuxLockPid(locks, stat), child.pid, 'the synthetic writer owns this file lock');
+  }
   assert.equal(await writerOwner(id, {fresh:true}), 'local', 'live writer belongs to this host');
   const probe = "require('./routing').writerOwner(process.argv[1], {fresh:true}).then(scope => console.log(scope))";
   const {stdout} = await promisify(execFile)(process.execPath, ['-e', probe, id], {

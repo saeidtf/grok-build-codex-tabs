@@ -49,8 +49,10 @@ function linuxLockPid(locks, {dev, ino}) {
 async function linuxWriterParent(stat) {
   const pid = linuxLockPid(await fs.promises.readFile('/proc/locks', 'utf8'), stat);
   if (!pid) return;
-  const status = await fs.promises.readFile('/proc/' + pid + '/status', 'utf8');
-  if (!/^Name:\s+codex$/m.test(status)) return;
+  const proc = '/proc/' + pid;
+  // A runtime can rename its main thread. Check the executable itself.
+  if (path.basename(await fs.promises.readlink(proc + '/exe')) !== 'codex') return;
+  const status = await fs.promises.readFile(proc + '/status', 'utf8');
   return Number(/^PPid:\s+(\d+)$/m.exec(status)?.[1]) || undefined;
 }
 
