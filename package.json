@@ -1,0 +1,387 @@
+{
+  "name": "grok-build-codex-tabs",
+  "displayName": "Codex Tabs — History & Usage",
+  "publisher": "saeidtf",
+  "description": "Open local Codex chats in editor tabs on macOS. Find conversations, pin favorites and track remaining quota in VS Code, Cursor and Grok Build.",
+  "version": "1.4.2",
+  "engines": {
+    "vscode": "^1.96.2"
+  },
+  "categories": [
+    "Other"
+  ],
+  "extensionKind": [
+    "ui"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./extension.js",
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false
+    },
+    "virtualWorkspaces": {
+      "supported": false
+    }
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "package:local": "python3 package.py --local",
+    "check": "node --check extension.js && node --check labels.js && node --check panel.js && node --check history.js && node --check usage.js && node --check sharedClient.js && node --check routing.js && node --check shared.js && node --check sharedView.js && npm test"
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "codexTabs.history",
+        "category": "Codex Tabs",
+        "title": "Open Previous Chat in Editor",
+        "icon": "$(history)"
+      },
+      {
+        "command": "codexTabs.new",
+        "category": "Codex Tabs",
+        "title": "New Chat in Editor",
+        "icon": "$(add)"
+      },
+      {
+        "command": "codexTabs.byId",
+        "category": "Codex Tabs",
+        "title": "Open Chat by Thread ID"
+      },
+      {
+        "command": "codexTabs.show",
+        "title": "Show Codex History",
+        "icon": "$(history)",
+        "category": "Codex Tabs"
+      },
+      {
+        "command": "codexTabs.switchInput",
+        "category": "Codex Tabs",
+        "title": "Switch between Codex and Shared Chat",
+        "icon": "$(arrow-swap)"
+      },
+      {
+        "command": "codexTabs.shared",
+        "title": "Open Shared Chat",
+        "icon": "$(comment-discussion)"
+      },
+      {
+        "command": "codexTabs.open",
+        "title": "Open in New Tab",
+        "icon": "$(go-to-file)"
+      },
+      {
+        "command": "codexTabs.refresh",
+        "title": "Refresh History",
+        "icon": "$(refresh)",
+        "category": "Codex Tabs"
+      },
+      {
+        "command": "codexTabs.search",
+        "title": "Search Chats",
+        "icon": "$(search)",
+        "category": "Codex Tabs"
+      },
+      {
+        "command": "codexTabs.usage",
+        "category": "Codex Tabs",
+        "title": "Show Remaining Usage",
+        "icon": "$(dashboard)"
+      },
+      {
+        "command": "codexTabs.pin",
+        "title": "Pin Chat",
+        "icon": "$(pin)"
+      },
+      {
+        "command": "codexTabs.unpin",
+        "title": "Unpin Chat",
+        "icon": "$(pinned)"
+      },
+      {
+        "command": "codexTabs.beside",
+        "title": "Open to the Side",
+        "icon": "$(split-horizontal)"
+      },
+      {
+        "command": "codexTabs.copyId",
+        "title": "Copy Thread ID",
+        "icon": "$(copy)"
+      },
+      {
+        "command": "codexTabs.current",
+        "title": "Show Current Project Only",
+        "icon": "$(filter)"
+      },
+      {
+        "command": "codexTabs.all",
+        "title": "Show All Projects",
+        "icon": "$(filter-filled)"
+      },
+      {
+        "command": "codexTabs.settings",
+        "title": "Settings",
+        "icon": "$(gear)"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "codexTabs.history",
+        "key": "ctrl+alt+shift+h",
+        "mac": "cmd+alt+shift+h",
+        "when": "isWorkspaceTrusted && !inQuickOpen"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "codexTabs.history",
+          "when": "view == chatgpt.sidebarView || view == chatgpt.sidebarSecondaryView",
+          "group": "navigation@1"
+        },
+        {
+          "command": "codexTabs.new",
+          "when": "view == chatgpt.sidebarView || view == chatgpt.sidebarSecondaryView",
+          "group": "navigation@2"
+        },
+        {
+          "command": "codexTabs.search",
+          "when": "view == codexTabs.chats",
+          "group": "navigation@1"
+        },
+        {
+          "command": "codexTabs.refresh",
+          "when": "view == codexTabs.chats",
+          "group": "2_actions@2"
+        },
+        {
+          "command": "codexTabs.new",
+          "when": "view == codexTabs.chats",
+          "group": "navigation@3"
+        },
+        {
+          "command": "codexTabs.usage",
+          "when": "view == codexTabs.chats && config.codexTabs.usageMode != hidden",
+          "group": "2_actions@1"
+        },
+        {
+          "command": "codexTabs.current",
+          "when": "view == codexTabs.chats && !codexTabs.onlyCurrent",
+          "group": "navigation@2"
+        },
+        {
+          "command": "codexTabs.all",
+          "when": "view == codexTabs.chats && codexTabs.onlyCurrent",
+          "group": "navigation@2"
+        },
+        {
+          "command": "codexTabs.settings",
+          "when": "view == codexTabs.chats",
+          "group": "3_settings"
+        }
+      ],
+      "webview/context": [
+        {
+          "command": "codexTabs.history",
+          "when": "webviewId == chatgpt.sidebarView || webviewId == chatgpt.sidebarSecondaryView || webviewId == chatgpt.conversationEditor",
+          "group": "codexTabs"
+        }
+      ],
+      "editor/title": [
+        {
+          "command": "codexTabs.switchInput",
+          "when": "codexTabs.canSwitchInput",
+          "group": "navigation@0"
+        },
+        {
+          "command": "codexTabs.history",
+          "when": "resourceScheme == openai-codex",
+          "group": "navigation@1"
+        },
+        {
+          "command": "codexTabs.new",
+          "when": "resourceScheme == openai-codex",
+          "group": "navigation@2"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "codexTabs.switchInput",
+          "when": "codexTabs.canSwitchInput"
+        },
+        {
+          "command": "codexTabs.open",
+          "when": "false"
+        },
+        {
+          "command": "codexTabs.shared",
+          "when": "false"
+        },
+        {
+          "command": "codexTabs.refresh",
+          "when": "false"
+        },
+        {
+          "command": "codexTabs.pin",
+          "when": "false"
+        },
+        {
+          "command": "codexTabs.unpin",
+          "when": "false"
+        },
+        {
+          "command": "codexTabs.beside",
+          "when": "false"
+        },
+        {
+          "command": "codexTabs.copyId",
+          "when": "false"
+        },
+        {
+          "command": "codexTabs.current",
+          "when": "false"
+        },
+        {
+          "command": "codexTabs.all",
+          "when": "false"
+        },
+        {
+          "command": "codexTabs.settings",
+          "when": "false"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "codexTabs.open",
+          "when": "view == codexTabs.chats && (viewItem == codexThread || viewItem == pinnedThread)",
+          "group": "navigation@1"
+        },
+        {
+          "command": "codexTabs.shared",
+          "when": "view == codexTabs.chats && (viewItem == codexThread || viewItem == pinnedThread)",
+          "group": "navigation@3"
+        },
+        {
+          "command": "codexTabs.pin",
+          "when": "view == codexTabs.chats && viewItem == codexThread",
+          "group": "2_organize@1"
+        },
+        {
+          "command": "codexTabs.pin",
+          "when": "view == codexTabs.chats && viewItem == codexThread",
+          "group": "inline@1"
+        },
+        {
+          "command": "codexTabs.unpin",
+          "when": "view == codexTabs.chats && viewItem == pinnedThread",
+          "group": "2_organize@1"
+        },
+        {
+          "command": "codexTabs.unpin",
+          "when": "view == codexTabs.chats && viewItem == pinnedThread",
+          "group": "inline@1"
+        },
+        {
+          "command": "codexTabs.beside",
+          "when": "view == codexTabs.chats && (viewItem == codexThread || viewItem == pinnedThread)",
+          "group": "navigation@2"
+        },
+        {
+          "command": "codexTabs.copyId",
+          "when": "view == codexTabs.chats && (viewItem == codexThread || viewItem == pinnedThread)",
+          "group": "2_organize@2"
+        }
+      ]
+    },
+    "views": {
+      "explorer": [
+        {
+          "id": "codexTabs.chats",
+          "name": "Codex History",
+          "visibility": "visible",
+          "when": "isWorkspaceTrusted && !remoteName",
+          "icon": "$(history)"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Codex Tabs",
+      "properties": {
+        "codexTabs.tabTitles": {
+          "type": "boolean",
+          "default": false,
+          "scope": "application",
+          "description": "Use Codex names on open tabs. Names and editor paths are stored temporarily in user custom labels. Settings Sync and backups can retain them."
+        },
+        "codexTabs.usageMode": {
+          "type": "string",
+          "enum": [
+            "manual",
+            "auto",
+            "hidden"
+          ],
+          "enumDescriptions": [
+            "Request limits only when clicked.",
+            "Check at launch and every ten minutes in a focused window.",
+            "Hide quota and stop automatic checks."
+          ],
+          "default": "manual",
+          "scope": "application",
+          "description": "Read remaining quota with the official Codex client."
+        },
+        "codexTabs.showFolders": {
+          "type": "boolean",
+          "default": true,
+          "scope": "application",
+          "description": "Show the project folder next to each conversation."
+        },
+        "codexTabs.showHistoryButton": {
+          "type": "boolean",
+          "default": true,
+          "scope": "application",
+          "description": "Keep the Codex Tabs shortcut in the status bar."
+        }
+      }
+    }
+  },
+  "icon": "media/icon.png",
+  "license": "MIT",
+  "keywords": [
+    "codex",
+    "chat",
+    "history",
+    "tabs",
+    "usage",
+    "cursor",
+    "grok build",
+    "openai"
+  ],
+  "galleryBanner": {
+    "color": "#122F41",
+    "theme": "dark"
+  },
+  "os": [
+    "darwin"
+  ],
+  "files": [
+    "extension.js",
+    "routing.js",
+    "shared.js",
+    "sharedView.js",
+    "panel.js",
+    "labels.js",
+    "history.js",
+    "usage.js",
+    "sharedClient.js",
+    "media/icon.png",
+    "README.md",
+    "README.fa.md",
+    "PRIVACY.md",
+    "CHANGELOG.md",
+    "LICENSE.txt"
+  ],
+  "author": {
+    "name": "Saeed Taherifard"
+  }
+}
