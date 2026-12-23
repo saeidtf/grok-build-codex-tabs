@@ -1,0 +1,15 @@
+# Generated packages and local release records
+*.vsix
+/previous-builds/
+/SHA256SUMS
+
+# Local editor test report with session details
+/TESTS.md
+
+# Dependencies and local configuration
+node_modules/
+__pycache__/
+.DS_Store
+.env
+.env.*
+.vscode/
