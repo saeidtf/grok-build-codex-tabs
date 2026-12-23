@@ -4,6 +4,7 @@ const {execFile} = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
 const {promisify} = require('node:util');
+const {windowsWriter} = require('./windowsWriter');
 const {writerTool} = require('./platform');
 const {codexHome, parseId} = require('./history');
 
@@ -53,14 +54,16 @@ async function isDescendantOf(pid, targetPid) {
 
 async function probeWriterOwner(id) {
   // A lock file alone can be stale. Never infer permission to enqueue from it.
-  const tool = writerTool();
-  if (!tool) return;
   const file = path.join(codexHome(), 'thread-writer-locks', id + '.lock');
   try {
-    await fs.promises.access(file);
+    const stat = await fs.promises.lstat(file);
+    if (!stat.isFile()) return;
+    if (process.platform === 'win32') return await windowsWriter(file, process.pid);
   } catch {
     return undefined;
   }
+  const tool = writerTool();
+  if (!tool) return;
   try {
     const {stdout} = await run(tool, ['-nP', '-FRpc', '--', file], {timeout: 2000});
     const scope = writerScope(stdout, process.pid);
