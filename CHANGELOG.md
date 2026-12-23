@@ -1,5 +1,11 @@
 # Changes
 
+## 1.4.3
+
+- Install one package on Windows, Linux and macOS, with support for the bundled x64 and ARM64 Codex clients.
+- Read local history using the editor’s SQLite module and filter Windows projects by drive and folder. Shared Chat stays read-only when writer ownership cannot be verified, including on Windows.
+- Link the extension homepage and source repository to GitHub.
+
 ## 1.4.2
 
 - Put weekly quota first, keep the percentage visible during refresh and show a local countdown instead of the reset date.
