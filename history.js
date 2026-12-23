@@ -5,6 +5,8 @@ const readline = require('node:readline');
 const { execFile } = require('node:child_process');
 const os = require('node:os');
 const path = require('node:path');
+const { Worker } = require('node:worker_threads');
+const { projectPath } = require('./platform');
 const { promisify } = require('node:util');
 
 const run = promisify(execFile);
@@ -41,8 +43,7 @@ function clean(value) {
     .replace(/\s+/g, ' ').replaceAll('$(', '＄(').trim();
 }
 
-// This is the index used by the installed macOS Codex build. Never open
-// rollout files, start another server or write to the index.
+// Read only the local index. Never open rollout files or modify the database.
 function codexHome() {
   return process.env.CODEX_HOME || path.join(os.homedir(), '.codex');
 }
@@ -65,6 +66,32 @@ async function indexedNames(home, missing) {
   return names;
 }
 
+async function queryIndex(file, sql, busyMs, timeout, maxBuffer) {
+  if (!process.getBuiltinModule?.('node:sqlite')) {
+    // Older Electron hosts may predate the built-in SQLite module.
+    if (!['darwin', 'linux'].includes(process.platform)) throw new Error('Update your editor for SQLite support.');
+    const {stdout} = await run('/usr/bin/sqlite3',
+      ['-init', os.devNull, '-readonly', '-batch', '-json', '-cmd', '.timeout ' + busyMs, file, sql],
+      {timeout, maxBuffer});
+    return JSON.parse(stdout.trim() || '[]');
+  }
+  return new Promise((resolve, reject) => {
+    const worker = new Worker(require.resolve('./sqliteWorker'), {workerData:{file, sql, busyMs, maxBuffer}});
+    const timer = setTimeout(() => {
+      reject(new Error('Codex index read timed out.'));
+      void worker.terminate();
+    }, timeout);
+    let rows;
+    worker.once('message', result => { rows = result; });
+    worker.once('error', reject);
+    worker.once('exit', code => {
+      clearTimeout(timer);
+      if (code === 0 && rows) resolve(rows);
+      else reject(new Error('Codex index worker exited without a result.'));
+    });
+  });
+}
+
 async function threadSettings(id, home = codexHome()) {
   if (typeof id !== 'string' || parseId(id) !== id || !path.isAbsolute(home)) return;
   const sig = await dbSig(home, false);
@@ -81,10 +108,7 @@ async function threadSettings(id, home = codexHome()) {
       AND json_extract(sandbox_policy,'$.file_system.entries[0].access') = 'read'
     END AS read_only
     FROM threads WHERE id = '${id}' LIMIT 1`;
-  const {stdout} = await run('/usr/bin/sqlite3',
-    ['-init','/dev/null','-readonly','-batch','-json','-cmd','.timeout 500',db,sql],
-    {timeout:1500, maxBuffer:8192});
-  const [row] = JSON.parse(stdout.trim() || '[]');
+  const [row] = await queryIndex(db, sql, 500, 1500, 8192);
   let value;
   if (row) {
     const title = value => clean(value).replace(/\b[a-z]/g, c => c.toUpperCase());
@@ -113,10 +137,8 @@ async function listChats(home = codexHome()) {
     cwd, updated_at, source, created_at_ms, originator FROM threads
     WHERE archived = 0 AND source IN ('vscode','cli','exec','appServer')
     ORDER BY is_pinned DESC, updated_at DESC, id`;
-  const { stdout } = await run('/usr/bin/sqlite3',
-    ['-init', '/dev/null', '-readonly', '-batch', '-json', '-cmd', '.timeout 1500', db, sql],
-    { timeout: 5000, maxBuffer: 16 * 1024 * 1024 });
-  const rows = JSON.parse(stdout.trim() || '[]').filter(row => idPattern.test(row.id));
+  const rows = (await queryIndex(db, sql, 1500, 5000, 16 * 1024 * 1024))
+    .filter(row => idPattern.test(row.id));
   const names = await indexedNames(home, new Set(rows.filter(row => !clean(row.name)).map(row => row.id)));
   const mapped = rows.map(row => ({
     codexName: clean(row.name) || names.get(row.id),
@@ -134,13 +156,14 @@ async function listChats(home = codexHome()) {
   return mapped;
 }
 
-function selectChats(rows, pins, roots) {
+function selectChats(rows, pins, roots, paths = path) {
   const picked = [];
   const rest = [];
   for (const row of rows) {
     if (roots && !roots.some(root => {
-      const rel = path.relative(root, row.cwd);
-      return rel === '' || (rel !== '..' && !rel.startsWith('../') && !path.isAbsolute(rel));
+      if (!row.cwd || !paths.isAbsolute(row.cwd)) return false;
+      const rel = paths.relative(projectPath(root, paths), projectPath(row.cwd, paths));
+      return rel === '' || (rel !== '..' && !rel.startsWith('..' + paths.sep) && !paths.isAbsolute(rel));
     })) continue;
     if (pins.has(row.id)) picked.push({ ...row, pinned: true });
     else rest.push(row);

@@ -1,7 +1,7 @@
 'use strict';
 
-const { spawn } = require('node:child_process');
-const path = require('node:path');
+const childProcess = require('node:child_process');
+const {codexBinary} = require('./platform');
 const readline = require('node:readline');
 const os = require('node:os');
 
@@ -67,12 +67,11 @@ function usageText({rows, resetCredits}, now = Date.now()) {
 
 // Ask the bundled client for account limits only. No shell, API key access,
 // file-based message parsing or new Codex thread. Discard all other fields.
-function readUsage(extensionPath, signal) {
-  const platform = process.arch === 'arm64' ? 'macos-aarch64' : 'macos-x86_64';
-  const binary = path.join(extensionPath, 'bin', platform, 'codex');
+async function readUsage(extensionPath, signal) {
+  const binary = codexBinary(extensionPath);
   return new Promise((resolve, reject) => {
-    const child = spawn(binary, ['app-server'], {
-      cwd: os.homedir(), stdio: ['pipe', 'pipe', 'ignore'], signal
+    const child = childProcess.spawn(binary, ['app-server'], {
+      cwd: os.homedir(), windowsHide: true, stdio: ['pipe', 'pipe', 'ignore'], signal
     });
     const output = readline.createInterface({ input: child.stdout });
     const timeout = setTimeout(() => finish(), 18000);

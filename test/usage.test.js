@@ -2,7 +2,8 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const {mkdtempSync, mkdirSync, writeFileSync, rmSync} = require('node:fs');
+const {mkdtempSync, rmSync} = require('node:fs');
+const {installClient} = require('./clientFixture.cjs');
 const {tmpdir} = require('node:os');
 const {join} = require('node:path');
 const {windows, usageSnapshot, usageText, installUsage, readUsage} = require('../usage');
@@ -64,9 +65,7 @@ test('gift is driven by the official available count, not upsells, missing data 
 test('usage RPC requests only the reset count and discards private fields', async t=>{
   const dir = mkdtempSync(join(tmpdir(),'codex-tabs-usage-'));
   t.after(()=>rmSync(dir,{recursive:true,force:true}));
-  const bin = join(dir,'bin',process.arch === 'arm64' ? 'macos-aarch64' : 'macos-x86_64');
-  mkdirSync(bin,{recursive:true});
-  writeFileSync(join(bin,'codex'),`#!/usr/bin/env node
+  installClient(t,dir,`#!/usr/bin/env node
 const assert = require('node:assert/strict');
 require('node:readline').createInterface({input:process.stdin}).on('line',line=>{
   const {method,params,id} = JSON.parse(line);
@@ -76,7 +75,7 @@ require('node:readline').createInterface({input:process.stdin}).on('line',line=>
   assert.deepEqual(params,{excludeResetCreditDetails:true});
   console.log(JSON.stringify({id,result:{accountId:'private',...${JSON.stringify(response(weekly,2))}}}));
 });
-`,{mode:0o700});
+`);
   const snapshot=await readUsage(dir,new AbortController().signal);
   assert.deepEqual(snapshot,{rows:[{period:'Weekly',left:63,reset:now+53*hour}],resetCredits:2});
 });
