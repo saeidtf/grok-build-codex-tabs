@@ -153,7 +153,7 @@ test('reject other tools, invalid envelopes, nested data and source metadata', (
 function composer() {
   const {sharedHtml} = require('../sharedView');
   const {runInNewContext} = require('node:vm');
-  const script = sharedHtml().match(/<script[^>]*>([\s\S]+?)<\/script>/)[1];
+  const script = sharedHtml(id).match(/<script[^>]*>([\s\S]+?)<\/script>/)[1];
   const handlers = {};
   const elements = {};
   const sent = [];
@@ -167,7 +167,7 @@ function composer() {
     };
   }};
   runInNewContext(script, {document, window:{addEventListener:listen},
-    acquireVsCodeApi:()=>({postMessage:m=>sent.push(m.type)})});
+    acquireVsCodeApi:()=>({setState:noop, postMessage:m=>sent.push(m.type)})});
   const post = data => handlers.message({data});
   post({type:'messages', online:true, messages:[], turnId:'one'});
   return {handlers, elements, sent, noop, post};

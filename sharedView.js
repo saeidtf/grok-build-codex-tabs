@@ -1,8 +1,10 @@
 'use strict';
 
 const {randomBytes} = require('node:crypto');
+const {parseId} = require('./history');
 
-function sharedHtml() {
+function sharedHtml(id) {
+  if (typeof id !== 'string' || parseId(id) !== id) throw new Error('Invalid shared chat.');
   const nonce = randomBytes(18).toString('base64');
   return `<!DOCTYPE html>
 <html lang="en"><head>
@@ -134,6 +136,7 @@ textarea::placeholder { color:color-mix(in srgb,var(--primary) 38%,var(--input))
 </footer>
 <script nonce="${nonce}">
 const host = acquireVsCodeApi();
+host.setState(${JSON.stringify({id})});
 const get = s => document.querySelector(s);
 const field = get('textarea'), button = get('#send'), feed = get('main'), list = get('#messages');
 const toggle = get('#predictions'), hint = get('#hint'), moreWrap = get('#moreWrap'), dot = get('#dot');

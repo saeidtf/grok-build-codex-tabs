@@ -6,6 +6,10 @@
 
 Open Codex conversations in tabs alongside your files. Search local history, pin chats for the current workspace and check your remaining quota without leaving the editor.
 
+[![Codex Tabs demo showing separate chat tabs, project search, Shared Chat and remaining quota](https://raw.githubusercontent.com/saeidtf/grok-build-codex-tabs/ec32ebec03bca20ab0d4dd6d22e860dd816e22eb/media/codex-tabs-demo.gif)](https://raw.githubusercontent.com/saeidtf/grok-build-codex-tabs/ec32ebec03bca20ab0d4dd6d22e860dd816e22eb/media/codex-tabs-demo.mp4)
+
+[Download the 25-second English demo (MP4)](https://raw.githubusercontent.com/saeidtf/grok-build-codex-tabs/ec32ebec03bca20ab0d4dd6d22e860dd816e22eb/media/codex-tabs-demo.mp4) · [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=saeidtf.grok-build-codex-tabs) · [Open VSX](https://open-vsx.org/extension/saeidtf/grok-build-codex-tabs)
+
 Install the same extension on **Windows, Linux or macOS**. Open a trusted local workspace in VS Code, Cursor or Grok Build, enable the official **OpenAI Codex** extension (`openai.chatgpt`) and sign in. Codex Tabs uses the Codex client bundled for your system (x64 or ARM64). The interface is in English.
 
 Use an up-to-date desktop editor with built-in SQLite support. Older macOS and Linux editors can use the system SQLite tool. Browser-only editors, remote workspaces and Codex running inside WSL use different environments and are outside the scope of this extension.
@@ -25,6 +29,8 @@ Keep the conversation open in Codex Desktop and select it in **Codex History**. 
 - **Send a message:** Press **Enter** or click **Send**. **⌘Enter** and **Ctrl+Enter** also send. **Shift+Enter** starts a new line. The **+** button in the composer inserts a file path as text, not an attachment.
 - **Read earlier replies:** The tab starts with the latest 20 turns. **Load older messages** adds 20 at a time, up to 200. The conversation and queue refresh while the tab is visible. Use **Refresh messages** to check immediately or **Copy** to copy a code block.
 - **Switch editors:** In a saved local chat, click the two arrows in the toolbar or **⇄ Shared Chat** in the status bar. Use **⇄ Codex** to return. Each tab keeps its own draft. Switching sends nothing. If another window controls the conversation, use that window for the official input.
+
+After **Reload Window**, each Shared Chat tab uses its conversation ID to reload the current title and saved messages. Copy any unsent draft before reloading.
 
 Shared Chat shows the last saved model, reasoning effort and permissions when available. Change them in the Codex window running the chat. Use that window for approvals, attachments and tools too.
 
@@ -65,6 +71,8 @@ History and file tabs were tested in Grok Build 3.35.4 and VS Code 1.147.0 with 
 
 با **Codex Tabs** گفت‌وگوهای کدکس را کنار فایل‌های پروژه باز کنید. می‌توانید در تاریخچه جست‌وجو کنید، گفت‌وگوهای پرکاربرد را بالای فهرست سنجاق کنید و سهمیه باقی‌مانده را در نوار وضعیت ببینید.
 
+[دانلود ویدیوی معرفی به انگلیسی (۲۵ ثانیه، MP4)](https://raw.githubusercontent.com/saeidtf/grok-build-codex-tabs/ec32ebec03bca20ab0d4dd6d22e860dd816e22eb/media/codex-tabs-demo.mp4)
+
 همین بسته را در **ویندوز، لینوکس یا مک** نصب کنید. یک پروژهٔ محلی مورد اعتماد را در VS Code، Cursor یا Grok Build باز کنید. افزونهٔ رسمی **OpenAI Codex** با شناسهٔ `openai.chatgpt` را فعال کنید و وارد حساب کدکس شوید. افزونه از برنامهٔ همراه کدکس متناسب با پردازندهٔ شما (x64 یا ARM64) استفاده می‌کند.
 
 برای خواندن تاریخچه، از نسخهٔ به‌روز ویرایشگر دسکتاپ با پشتیبانی داخلی SQLite استفاده کنید. در مک و لینوکس، ویرایشگرهای قدیمی‌تر می‌توانند از SQLite سیستم استفاده کنند. این افزونه برای نسخهٔ مرورگری ویرایشگر، فضای کاری راه دور و اجرای کدکس در WSL طراحی نشده است.
@@ -84,6 +92,8 @@ History and file tabs were tested in Grok Build 3.35.4 and VS Code 1.147.0 with 
 - **ارسال پیام:** کلید **Enter** یا دکمه **Send** را بزنید. میان‌برهای **⌘Enter** و **Ctrl+Enter** هم پیام را می‌فرستند. برای رفتن به خط بعد **Shift+Enter** را بزنید. دکمه **+** در کادر پیام فقط مسیر فایل را به متن اضافه می‌کند و خود فایل را پیوست نمی‌کند.
 - **خواندن پیام‌های قبلی:** ابتدا ۲۰ نوبت آخر را می‌بینید. با هر بار کلیک روی **Load older messages**، بیست نوبت دیگر به فهرست اضافه می‌شود. در مجموع می‌توانید تا ۲۰۰ نوبت را ببینید. تا وقتی تب در دید شماست، افزونه گفت‌وگو و صف پیام‌ها را به‌روز می‌کند. برای به‌روزرسانی فوری **Refresh messages** را بزنید. برای کپی کردن کد، روی **Copy** بالای آن کلیک کنید.
 - **جابه‌جایی بین تب‌ها:** در تب رسمی یک گفت‌وگوی محلی ذخیره‌شده، روی فلش دوطرفه در نوار ابزار یا **⇄ Shared Chat** در نوار وضعیت کلیک کنید. برای برگشت **⇄ Codex** را بزنید. پیش‌نویس هر تب در همان تب می‌ماند و با جابه‌جایی پیامی فرستاده نمی‌شود. اگر گفت‌وگو در پنجره دیگری اجرا می‌شود، از کادر رسمی همان پنجره استفاده کنید.
+
+بعد از **Reload Window**، هر تب مشترک با شناسهٔ همان گفت‌وگو، عنوان و پیام‌های ذخیره‌شده را دوباره می‌خواند. اگر پیش‌نویس ارسال‌نشده‌ای دارید، پیش از بارگذاری مجدد آن را کپی کنید.
 
 اگر اطلاعات مدل، سطح استدلال و مجوزها ذخیره شده باشد، آخرین تنظیمات را در تب مشترک می‌بینید. برای تغییر این تنظیمات، تأیید درخواست‌ها، پیوست کردن فایل و کار با ابزارها به پنجره‌ای برگردید که گفت‌وگو در آن اجرا می‌شود.
 

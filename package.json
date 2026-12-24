@@ -3,7 +3,7 @@
   "displayName": "Codex Tabs — History & Usage",
   "publisher": "saeidtf",
   "description": "Open Codex chats in editor tabs, search local history, pin conversations and check remaining usage in VS Code, Cursor and Grok Build.",
-  "version": "1.4.3",
+  "version": "1.4.4",
   "engines": {
     "vscode": "^1.96.2"
   },
@@ -14,7 +14,8 @@
     "ui"
   ],
   "activationEvents": [
-    "onStartupFinished"
+    "onStartupFinished",
+    "onWebviewPanel:codexTabs.shared"
   ],
   "main": "./extension.js",
   "capabilities": {

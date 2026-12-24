@@ -90,7 +90,7 @@ function activate(context) {
   cleanup = labels.cleanup;
   const panel = createHistoryPanel(context, labels.onRows);
   installUsage(vscode, context, panel);
-  const shared = installShared(vscode, context, {native:openRoute, log});
+  const shared = installShared(vscode, context, {native:openRoute, log, lookup:panel.lookup, activateCodex});
   installInputSwitch(vscode, context, panel, shared);
   const openChat = installRouting(vscode, context, panel, shared, openRoute);
 

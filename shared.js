@@ -5,6 +5,7 @@ const {parseId, threadSettings} = require('./history');
 const {writerOwner} = require('./routing');
 const {connect} = require('./sharedClient');
 const {sharedHtml} = require('./sharedView');
+const sharedType = 'codexTabs.shared';
 
 // Codex Desktop wraps messages from another chat in a tool result. Never render raw tool output.
 function incomingMessage(item) {
@@ -56,12 +57,13 @@ function transcript({turns, queue}, online = false) {
 }
 
 function installShared(vscode, context, {
-  client = connect, writer = writerOwner, native, readSettings = threadSettings, log
+  client = connect, writer = writerOwner, native, readSettings = threadSettings, log, lookup, activateCodex
 } = {}) {
   const panels = new Map();
   const pool = new Map();
   const change = new vscode.EventEmitter();
   const unsupported = new Set();
+  let disposed = false;
 
   function acquireClient(extensionPath) {
     let entry = pool.get(extensionPath);
@@ -112,20 +114,61 @@ function installShared(vscode, context, {
   }
 
   context.subscriptions.push({dispose() {
+    disposed = true;
     change.dispose();
     for (const {panel} of panels.values()) panel.dispose();
     for (const entry of pool.values()) entry.api?.close();
     pool.clear();
   }});
 
+  // VS Code supplies the existing tab. Re-read its identity and title from the
+  // local index, even if a different project filter is active in the sidebar.
+  async function restore(panel, state) {
+    const id = state?.id;
+    let closed = false;
+    const listener = panel.onDidDispose(() => { closed = true; });
+    try {
+      if (!vscode.workspace.isTrusted || typeof id !== 'string' || !id || parseId(id) !== id) {
+        throw new Error('Invalid shared chat.');
+      }
+      if (panels.has(id)) return panel.dispose();
+      const row = await lookup(id);
+      if (closed || disposed) return;
+      if (row?.id !== id) throw new Error('Chat no longer listed.');
+      await activateCodex();
+      if (closed || disposed) return;
+      if (!vscode.workspace.isTrusted) throw new Error('Untrusted workspace.');
+      if (panels.has(id)) return panel.dispose();
+      panel.title = row.label;
+      panel.webview.options = {enableScripts:true, localResourceRoots:[]};
+      attach(panel, row);
+    } catch {
+      if (closed || disposed) return;
+      panel.title = 'Shared Chat unavailable';
+      panel.webview.html = '<p>Could not restore this chat. Check local Codex and reopen it from Codex History.</p>';
+    } finally {
+      listener.dispose();
+    }
+  }
+
+  if (lookup) {
+    context.subscriptions.push(vscode.window.registerWebviewPanelSerializer(sharedType,
+      {deserializeWebviewPanel:restore}));
+  }
+
   function open(row, beside = false) {
     const {id} = row;
     if (!id || parseId(id) !== id || !vscode.workspace.isTrusted) throw new Error('Invalid shared chat.');
     if (panels.has(id)) return panels.get(id).panel.reveal();
+    const panel = vscode.window.createWebviewPanel(sharedType, row.label,
+      beside ? vscode.ViewColumn.Beside : vscode.ViewColumn.Active, {enableScripts: true, localResourceRoots: [], retainContextWhenHidden: true});
+    attach(panel, row);
+  }
+
+  function attach(panel, row) {
+    const {id} = row;
     const extensionPath = vscode.extensions.getExtension('openai.chatgpt').extensionPath;
     const handle = acquireClient(extensionPath);
-    const panel = vscode.window.createWebviewPanel('codexTabs.shared', row.label,
-      beside ? vscode.ViewColumn.Beside : vscode.ViewColumn.Active, {enableScripts: true, localResourceRoots: [], retainContextWhenHidden: true});
     panels.set(id, {panel, switchToNative: () => action('switch')});
     const view = panel.webview;
     let api, timer, last, closed = false, reading = false, sending = false, ready = false;
@@ -348,7 +391,7 @@ function installShared(vscode, context, {
       panels.delete(id);
       change.fire();
     });
-    view.html = sharedHtml();
+    view.html = sharedHtml(id);
     change.fire();
   }
 

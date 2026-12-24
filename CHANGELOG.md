@@ -1,5 +1,10 @@
 # Changes
 
+## 1.4.4
+
+- Restore Shared Chat tabs after a window reload. Each tab reloads its title and saved messages using the original conversation ID.
+- Show a 25-second English demo of editor tabs, project search, Shared Chat and usage in the README.
+
 ## 1.4.3
 
 - Install one package on Windows, Linux and macOS, with support for the bundled x64 and ARM64 Codex clients.

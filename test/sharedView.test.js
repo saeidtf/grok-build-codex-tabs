@@ -41,9 +41,9 @@ function webview() {
   Object.defineProperty(feed, 'scrollHeight', {get:()=>list.children.length * 100 + buttonHeight()});
   const document = {querySelector:get, createElement:element,
     createTextNode:text=>Object.assign(element('text'), {textContent:text})};
-  const script = sharedHtml().match(/<script[^>]*>([\s\S]+?)<\/script>/)[1];
+  const script = sharedHtml('11111111-2222-7333-8444-555555555555').match(/<script[^>]*>([\s\S]+?)<\/script>/)[1];
   runInNewContext(script, {document, window:{addEventListener(_, fn){receive=fn;}},
-    acquireVsCodeApi:()=>({postMessage:noop})}, {timeout:1000});
+    acquireVsCodeApi:()=>({setState:noop, postMessage:noop})}, {timeout:1000});
   function show(messages, hasMore=false) {
     receive({data:{type:'messages', online:true, messages, hasMore}});
   }
